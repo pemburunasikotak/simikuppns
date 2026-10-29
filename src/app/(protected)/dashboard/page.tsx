@@ -379,9 +379,9 @@ const Component: FC = (): ReactElement => {
                       <Typography variant="h6" sx={{ fontSize: '1.1rem' }}>
                         {iku.ikuCode} - {iku.ikuName}
                       </Typography>
-                      <Button size="small" variant="outlined" onClick={() => handleOpenDetail(iku.ikuId, iku.ikuCode, iku.ikuName)}>
+                      {/* <Button size="small" variant="outlined" onClick={() => handleOpenDetail(iku.ikuId, iku.ikuCode, iku.ikuName)}>
                         Detail
-                      </Button>
+                      </Button> */}
                     </Box>
                     <DataTable
                       loading={dashboardIKUQuery.isLoading}
@@ -437,9 +437,9 @@ const Component: FC = (): ReactElement => {
                       <Typography variant="h6" sx={{ fontSize: '1.1rem' }}>
                         {iku.ikuCode} - {iku.ikuName}
                       </Typography>
-                      <Button size="small" variant="outlined" onClick={() => handleOpenDetail(iku.ikuId, iku.ikuCode, iku.ikuName)}>
+                      {/* <Button size="small" variant="outlined" onClick={() => handleOpenDetail(iku.ikuId, iku.ikuCode, iku.ikuName)}>
                         Detail
-                      </Button>
+                      </Button> */}
                     </Box>
                     <BarChart
                       loading={dashboardIKUQuery.isLoading}
@@ -463,9 +463,9 @@ const Component: FC = (): ReactElement => {
                       <Typography variant="h6" sx={{ fontSize: '1.1rem' }}>
                         {iku.ikuCode} - {iku.ikuName}
                       </Typography>
-                      <Button size="small" variant="outlined" onClick={() => handleOpenDetail(iku.ikuId, iku.ikuCode, iku.ikuName)}>
+                      {/* <Button size="small" variant="outlined" onClick={() => handleOpenDetail(iku.ikuId, iku.ikuCode, iku.ikuName)}>
                         Detail
-                      </Button>
+                      </Button> */}
                     </Box>
                     <DataTable
                       loading={dashboardIKUQuery.isLoading}

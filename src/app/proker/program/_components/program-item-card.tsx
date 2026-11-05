@@ -518,396 +518,442 @@ export const ProgramItemCard: FC<ProgramItemCardProps> = ({
                   (typeof rabDoc !== "object" || Object.keys(rabDoc).length > 0)
                 );
 
+                const masterUnitTypeName =
+                  typeof ind.masterUnitType === "object" && ind.masterUnitType !== null
+                    ? ind.masterUnitType.name
+                    : typeof ind.masterUnitType === "string"
+                      ? ind.masterUnitType
+                      : ind.unit_measurement || "";
+
                 return (
-                <Box
-                  key={ind.id}
-                  onClick={() => handleIndicatorClick(ind)}
-                  sx={{
-                    bgcolor: "#ffffff",
-                    borderRadius: "10px",
-                    border: "1px solid #E2E8F0",
-                    px: { xs: 1.5, sm: 2.5 },
-                    py: 1.5,
-                    display: "flex",
-                    flexDirection: { xs: "column", md: "column" },
-                    justifyContent: "space-between",
-                    gap: 1.5,
-                    cursor: "pointer",
-                    transition: "all 0.15s ease",
-                    "&:hover": {
-                      borderColor: "#16A34A",
-                      boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
-                      transform: "translateY(-1px)",
-                    },
-                  }}
-                >
-                  {/* Row 1: Indicator Name (kiri) & Action Menu (kanan) */}
-                  <Stack
-                    direction="row"
-                    alignItems="flex-start"
-                    justifyContent="space-between"
-                    spacing={1}
-                    sx={{ width: "100%" }}
-                  >
-                    <Box sx={{ flex: 1, minWidth: 0, pr: 1 }}>
-                      <Tooltip title="Klik untuk eksekusi indikator ini">
-                        <Typography
-                          sx={{
-                            fontWeight: 600,
-                            fontSize: "14px",
-                            color: "#1E293B",
-                            lineHeight: 1.4,
-                          }}
-                        >
-                          {ind.name}
-                        </Typography>
-                      </Tooltip>
-                    </Box>
-
-                    {/* Action Menu (pojok kanan atas) */}
-                    <IconButton
-                      size="small"
-                      onClick={(e) => handleOpenIndMenu(e, ind)}
-                      sx={{ color: "#94A3B8", p: 0.5, flexShrink: 0 }}
-                    >
-                      <MoreVert fontSize="small" />
-                    </IconButton>
-                  </Stack>
-
-                  {/* Row 2: Metadata (Kategori, Status, Unit, PIC) */}
-                  <Stack
-                    direction="row"
-                    spacing={{ xs: 1.5, sm: 2.5 }}
-                    alignItems="center"
-                    sx={{ flexWrap: "wrap", rowGap: 1 }}
-                  >
-                    {/* Column 1: KATEGORI */}
-                    <Box sx={{ minWidth: 70 }}>
-                      <Typography
-                        variant="caption"
-                        sx={{
-                          fontSize: "10px",
-                          fontWeight: 700,
-                          color: "#94A3B8",
-                          letterSpacing: 0.5,
-                          display: "block",
-                          mb: 0.5,
-                        }}
-                      >
-                        KATEGORI
-                      </Typography>
-                      <Chip
-                        label={ind.category || "TUSI"}
-                        size="small"
-                        sx={{
-                          bgcolor: "#EEF2FF",
-                          color: "#2563EB",
-                          fontWeight: 700,
-                          fontSize: "11px",
-                          height: "24px",
-                          borderRadius: "6px",
-                        }}
-                      />
-                    </Box>
-
-                    {/* Column 2: STATUS */}
-                    <Box sx={{ minWidth: 120 }}>
-                      <Typography
-                        variant="caption"
-                        sx={{
-                          fontSize: "10px",
-                          fontWeight: 700,
-                          color: "#94A3B8",
-                          letterSpacing: 0.5,
-                          display: "block",
-                          mb: 0.5,
-                        }}
-                      >
-                        STATUS
-                      </Typography>
-                      <Chip
-                        label={(ind.status || "ASSIGNED_TO_UNIT").replace(/_/g, " ")}
-                        size="small"
-                        sx={{
-                          bgcolor: getStatusBg(ind.status),
-                          color: getStatusColor(ind.status),
-                          fontWeight: 700,
-                          fontSize: "11px",
-                          height: "24px",
-                          borderRadius: "6px",
-                        }}
-                      />
-                    </Box>
-
-                    {/* Column 3: Unit */}
-                    <Box sx={{ minWidth: 120 }}>
-                      <Typography
-                        variant="caption"
-                        sx={{
-                          fontSize: "10px",
-                          fontWeight: 700,
-                          color: "#94A3B8",
-                          letterSpacing: 0.5,
-                          display: "block",
-                          mb: 0.5,
-                        }}
-                      >
-                        UNIT
-                      </Typography>
-                      <Chip
-                        label={
-                          (typeof ind.unit === "object"
-                            ? ind.unit?.name
-                            : ind.unit) || "-"
-                        }
-                        size="small"
-                        sx={{
-                          bgcolor: "#EEF2FF",
-                          color: "#2563EB",
-                          fontWeight: 700,
-                          fontSize: "11px",
-                          height: "24px",
-                          borderRadius: "6px",
-                        }}
-                      />
-                    </Box>
-
-                    {/* Column 4: PIC */}
-                    <Box sx={{ textAlign: "left", minWidth: 110 }}>
-                      <Typography
-                        variant="caption"
-                        sx={{
-                          fontSize: "10px",
-                          fontWeight: 700,
-                          color: "#94A3B8",
-                          letterSpacing: 0.5,
-                          display: "block",
-                          mb: 0.5,
-                        }}
-                      >
-                        PIC
-                      </Typography>
-
-                      {renderPicChips(ind)}
-                    </Box>
-                  </Stack>
-
-                  {/* Row 3: Baris Target Q1 - Q4, Budget, TOR & RAB (Satu Baris Rapi) */}
                   <Box
+                    key={ind.id}
+                    onClick={() => handleIndicatorClick(ind)}
                     sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      flexWrap: "wrap",
-                      gap: { xs: 1.5, sm: 2 },
-                      bgcolor: "#F8FAFC",
-                      borderRadius: "8px",
+                      bgcolor: "#ffffff",
+                      borderRadius: "10px",
                       border: "1px solid #E2E8F0",
-                      px: 1.5,
-                      py: 0.75,
-                      mt: 0.5,
+                      px: { xs: 1.5, sm: 2.5 },
+                      py: 1.5,
+                      display: "flex",
+                      flexDirection: { xs: "column", md: "column" },
+                      justifyContent: "space-between",
+                      gap: 1.5,
+                      cursor: "pointer",
+                      transition: "all 0.15s ease",
+                      "&:hover": {
+                        borderColor: "#16A34A",
+                        boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
+                        transform: "translateY(-1px)",
+                      },
                     }}
                   >
-                    {/* Target Q1 - Q4 */}
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
-                      <Typography
-                        sx={{
-                          fontSize: "10px",
-                          fontWeight: 700,
-                          color: "#64748B",
-                          letterSpacing: 0.5,
-                          textTransform: "uppercase",
-                        }}
-                      >
-                        TARGET:
-                      </Typography>
-                      <Stack direction="row" spacing={0.5} alignItems="center">
-                        <Chip
-                          label={`Q1: ${ind.targetQ1 ?? 0}`}
-                          size="small"
-                          variant="outlined"
-                          sx={{
-                            fontSize: "11px",
-                            fontWeight: 600,
-                            height: "24px",
-                            borderRadius: "6px",
-                            borderColor: "#CBD5E1",
-                            color: "#334155",
-                            bgcolor: "#ffffff",
-                          }}
-                        />
-                        <Chip
-                          label={`Q2: ${ind.targetQ2 ?? 0}`}
-                          size="small"
-                          variant="outlined"
-                          sx={{
-                            fontSize: "11px",
-                            fontWeight: 600,
-                            height: "24px",
-                            borderRadius: "6px",
-                            borderColor: "#CBD5E1",
-                            color: "#334155",
-                            bgcolor: "#ffffff",
-                          }}
-                        />
-                        <Chip
-                          label={`Q3: ${ind.targetQ3 ?? 0}`}
-                          size="small"
-                          variant="outlined"
-                          sx={{
-                            fontSize: "11px",
-                            fontWeight: 600,
-                            height: "24px",
-                            borderRadius: "6px",
-                            borderColor: "#CBD5E1",
-                            color: "#334155",
-                            bgcolor: "#ffffff",
-                          }}
-                        />
-                        <Chip
-                          label={`Q4: ${ind.targetQ4 ?? 0}`}
-                          size="small"
-                          variant="outlined"
-                          sx={{
-                            fontSize: "11px",
-                            fontWeight: 600,
-                            height: "24px",
-                            borderRadius: "6px",
-                            borderColor: "#CBD5E1",
-                            color: "#334155",
-                            bgcolor: "#ffffff",
-                          }}
-                        />
-                      </Stack>
-                    </Box>
+                    {/* Row 1: Indicator Name (kiri) & Action Menu (kanan) */}
+                    <Stack
+                      direction="row"
+                      alignItems="flex-start"
+                      justifyContent="space-between"
+                      spacing={1}
+                      sx={{ width: "100%" }}
+                    >
+                      <Box sx={{ flex: 1, minWidth: 0, pr: 1 }}>
+                        <Tooltip title="Klik untuk eksekusi indikator ini">
+                          <Typography
+                            sx={{
+                              fontWeight: 600,
+                              fontSize: "14px",
+                              color: "#1E293B",
+                              lineHeight: 1.4,
+                            }}
+                          >
+                            {ind.name}
+                          </Typography>
+                        </Tooltip>
+                      </Box>
 
-                    <Divider
-                      orientation="vertical"
-                      flexItem
-                      sx={{ height: 18, alignSelf: "center", borderColor: "#CBD5E1", display: { xs: "none", sm: "block" } }}
-                    />
-
-                    {/* Budget */}
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
-                      <Typography
-                        sx={{
-                          fontSize: "10px",
-                          fontWeight: 700,
-                          color: "#64748B",
-                          letterSpacing: 0.5,
-                          textTransform: "uppercase",
-                        }}
+                      {/* Action Menu (pojok kanan atas) */}
+                      <IconButton
+                        size="small"
+                        onClick={(e) => handleOpenIndMenu(e, ind)}
+                        sx={{ color: "#94A3B8", p: 0.5, flexShrink: 0 }}
                       >
-                        BUDGET:
-                      </Typography>
-                      {ind.budget ? (
+                        <MoreVert fontSize="small" />
+                      </IconButton>
+                    </Stack>
+
+                    {/* Row 2: Metadata (Kategori, Status, Unit, PIC) */}
+                    <Stack
+                      direction="row"
+                      spacing={{ xs: 1.5, sm: 2.5 }}
+                      alignItems="center"
+                      sx={{ flexWrap: "wrap", rowGap: 1 }}
+                    >
+                      {/* Column 1: KATEGORI */}
+                      <Box sx={{ minWidth: 70 }}>
+                        <Typography
+                          variant="caption"
+                          sx={{
+                            fontSize: "10px",
+                            fontWeight: 700,
+                            color: "#94A3B8",
+                            letterSpacing: 0.5,
+                            display: "block",
+                            mb: 0.5,
+                          }}
+                        >
+                          KATEGORI
+                        </Typography>
                         <Chip
-                          label={formatRupiah(ind.budget)}
+                          label={ind.category || "TUSI"}
                           size="small"
                           sx={{
-                            bgcolor: "#F0FDF4",
-                            color: "#16A34A",
+                            bgcolor: "#EEF2FF",
+                            color: "#2563EB",
                             fontWeight: 700,
                             fontSize: "11px",
                             height: "24px",
                             borderRadius: "6px",
-                            border: "1px solid #BBF7D0",
                           }}
                         />
-                      ) : (
-                        <Typography sx={{ fontSize: "12px", fontWeight: 600, color: "#94A3B8" }}>
-                          -
+                      </Box>
+
+                      {/* Column 2: STATUS */}
+                      <Box sx={{ minWidth: 120 }}>
+                        <Typography
+                          variant="caption"
+                          sx={{
+                            fontSize: "10px",
+                            fontWeight: 700,
+                            color: "#94A3B8",
+                            letterSpacing: 0.5,
+                            display: "block",
+                            mb: 0.5,
+                          }}
+                        >
+                          STATUS
                         </Typography>
-                      )}
-                    </Box>
+                        <Chip
+                          label={(ind.status || "ASSIGNED_TO_UNIT").replace(/_/g, " ")}
+                          size="small"
+                          sx={{
+                            bgcolor: getStatusBg(ind.status),
+                            color: getStatusColor(ind.status),
+                            fontWeight: 700,
+                            fontSize: "11px",
+                            height: "24px",
+                            borderRadius: "6px",
+                          }}
+                        />
+                      </Box>
 
-                    <Divider
-                      orientation="vertical"
-                      flexItem
-                      sx={{ height: 18, alignSelf: "center", borderColor: "#CBD5E1", display: { xs: "none", sm: "block" } }}
-                    />
+                      {/* Column 3: Unit */}
+                      <Box sx={{ minWidth: 120 }}>
+                        <Typography
+                          variant="caption"
+                          sx={{
+                            fontSize: "10px",
+                            fontWeight: 700,
+                            color: "#94A3B8",
+                            letterSpacing: 0.5,
+                            display: "block",
+                            mb: 0.5,
+                          }}
+                        >
+                          UNIT
+                        </Typography>
+                        <Chip
+                          label={
+                            (typeof ind.unit === "object"
+                              ? ind.unit?.name
+                              : ind.unit) || "-"
+                          }
+                          size="small"
+                          sx={{
+                            bgcolor: "#EEF2FF",
+                            color: "#2563EB",
+                            fontWeight: 700,
+                            fontSize: "11px",
+                            height: "24px",
+                            borderRadius: "6px",
+                          }}
+                        />
+                      </Box>
 
-                    {/* Dokumen: TOR & RAB */}
+                      {/* Column 4: PIC */}
+                      <Box sx={{ textAlign: "left", minWidth: 110 }}>
+                        <Typography
+                          variant="caption"
+                          sx={{
+                            fontSize: "10px",
+                            fontWeight: 700,
+                            color: "#94A3B8",
+                            letterSpacing: 0.5,
+                            display: "block",
+                            mb: 0.5,
+                          }}
+                        >
+                          PIC
+                        </Typography>
+
+                        {renderPicChips(ind)}
+                      </Box>
+                    </Stack>
+
+                    {/* Row 3: Baris Target Q1 - Q4, Budget, TOR & RAB (Satu Baris Rapi) */}
                     <Box
                       sx={{
                         display: "flex",
                         alignItems: "center",
-                        gap: 0.75,
-                        "& .MuiStack-root": { py: 0 },
-                        "& .MuiStack-root > .MuiBox-root": {
-                          height: "24px",
-                          py: 0,
-                          px: 1,
+                        flexWrap: "wrap",
+                        gap: { xs: 1.5, sm: 2 },
+                        bgcolor: "#F8FAFC",
+                        borderRadius: "8px",
+                        border: "1px solid #E2E8F0",
+                        px: 1.5,
+                        py: 0.75,
+                        mt: 0.5,
+                      }}
+                    >
+                      {/* Target Q1 - Q4 */}
+                      <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+                        <Typography
+                          sx={{
+                            fontSize: "10px",
+                            fontWeight: 700,
+                            color: "#64748B",
+                            letterSpacing: 0.5,
+                            textTransform: "uppercase",
+                          }}
+                        >
+                          TARGET:
+                        </Typography>
+                        <Stack direction="row" spacing={0.5} alignItems="center">
+                          <Chip
+                            label={`Q1: ${ind.targetQ1 ?? 0}`}
+                            size="small"
+                            variant="outlined"
+                            sx={{
+                              fontSize: "11px",
+                              fontWeight: 600,
+                              height: "24px",
+                              borderRadius: "6px",
+                              borderColor: "#CBD5E1",
+                              color: "#334155",
+                              bgcolor: "#ffffff",
+                            }}
+                          />
+                          <Chip
+                            label={`Q2: ${ind.targetQ2 ?? 0}`}
+                            size="small"
+                            variant="outlined"
+                            sx={{
+                              fontSize: "11px",
+                              fontWeight: 600,
+                              height: "24px",
+                              borderRadius: "6px",
+                              borderColor: "#CBD5E1",
+                              color: "#334155",
+                              bgcolor: "#ffffff",
+                            }}
+                          />
+                          <Chip
+                            label={`Q3: ${ind.targetQ3 ?? 0}`}
+                            size="small"
+                            variant="outlined"
+                            sx={{
+                              fontSize: "11px",
+                              fontWeight: 600,
+                              height: "24px",
+                              borderRadius: "6px",
+                              borderColor: "#CBD5E1",
+                              color: "#334155",
+                              bgcolor: "#ffffff",
+                            }}
+                          />
+                          <Chip
+                            label={`Q4: ${ind.targetQ4 ?? 0}`}
+                            size="small"
+                            variant="outlined"
+                            sx={{
+                              fontSize: "11px",
+                              fontWeight: 600,
+                              height: "24px",
+                              borderRadius: "6px",
+                              borderColor: "#CBD5E1",
+                              color: "#334155",
+                              bgcolor: "#ffffff",
+                            }}
+                          />
+                        </Stack>
+                      </Box>
+
+                      <Divider
+                        orientation="vertical"
+                        flexItem
+                        sx={{ height: 18, alignSelf: "center", borderColor: "#CBD5E1", display: { xs: "none", sm: "block" } }}
+                      />
+
+                      {/* Budget */}
+                      <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+                        <Typography
+                          sx={{
+                            fontSize: "10px",
+                            fontWeight: 700,
+                            color: "#64748B",
+                            letterSpacing: 0.5,
+                            textTransform: "uppercase",
+                          }}
+                        >
+                          Satuan:
+                        </Typography>
+                        {masterUnitTypeName ? (
+                          <Chip
+                            label={masterUnitTypeName}
+                            size="small"
+                            sx={{
+                              bgcolor: "#F0FDF4",
+                              color: "#16A34A",
+                              fontWeight: 700,
+                              fontSize: "11px",
+                              height: "24px",
+                              borderRadius: "6px",
+                              border: "1px solid #BBF7D0",
+                            }}
+                          />
+                        ) : (
+                          <Typography sx={{ fontSize: "12px", fontWeight: 600, color: "#94A3B8" }}>
+                            -
+                          </Typography>
+                        )}
+                      </Box>
+                      <Divider
+                        orientation="vertical"
+                        flexItem
+                        sx={{ height: 18, alignSelf: "center", borderColor: "#CBD5E1", display: { xs: "none", sm: "block" } }}
+                      />
+
+                      {/* Budget */}
+                      <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+                        <Typography
+                          sx={{
+                            fontSize: "10px",
+                            fontWeight: 700,
+                            color: "#64748B",
+                            letterSpacing: 0.5,
+                            textTransform: "uppercase",
+                          }}
+                        >
+                          BUDGET:
+                        </Typography>
+                        {ind.budget ? (
+                          <Chip
+                            label={formatRupiah(ind.budget)}
+                            size="small"
+                            sx={{
+                              bgcolor: "#F0FDF4",
+                              color: "#16A34A",
+                              fontWeight: 700,
+                              fontSize: "11px",
+                              height: "24px",
+                              borderRadius: "6px",
+                              border: "1px solid #BBF7D0",
+                            }}
+                          />
+                        ) : (
+                          <Typography sx={{ fontSize: "12px", fontWeight: 600, color: "#94A3B8" }}>
+                            -
+                          </Typography>
+                        )}
+                      </Box>
+
+                      <Divider
+                        orientation="vertical"
+                        flexItem
+                        sx={{ height: 18, alignSelf: "center", borderColor: "#CBD5E1", display: { xs: "none", sm: "block" } }}
+                      />
+
+                      {/* Dokumen: TOR & RAB */}
+                      <Box
+                        sx={{
                           display: "flex",
                           alignItems: "center",
-                          boxSizing: "border-box",
-                        },
-                      }}
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <Typography
-                        sx={{
-                          fontSize: "10px",
-                          fontWeight: 700,
-                          color: "#64748B",
-                          letterSpacing: 0.5,
-                          textTransform: "uppercase",
+                          gap: 0.75,
+                          "& .MuiStack-root": { py: 0 },
+                          "& .MuiStack-root > .MuiBox-root": {
+                            height: "24px",
+                            py: 0,
+                            px: 1,
+                            display: "flex",
+                            alignItems: "center",
+                            boxSizing: "border-box",
+                          },
                         }}
+                        onClick={(e) => e.stopPropagation()}
                       >
-                        DOKUMEN:
-                      </Typography>
+                        <Typography
+                          sx={{
+                            fontSize: "10px",
+                            fontWeight: 700,
+                            color: "#64748B",
+                            letterSpacing: 0.5,
+                            textTransform: "uppercase",
+                          }}
+                        >
+                          DOKUMEN:
+                        </Typography>
 
-                      {/* TOR */}
-                      {hasProposalDoc ? (
-                        <DocumentCell
-                          documents={[{ label: "TOR", doc: proposalDoc }]}
-                          title={`TOR: ${ind.name}`}
-                        />
-                      ) : (
-                        <Tooltip title="Belum ada dokumen TOR">
-                          <Chip
-                            label="TOR: -"
-                            size="small"
-                            variant="outlined"
-                            sx={{
-                              fontSize: "11px",
-                              fontWeight: 600,
-                              height: "24px",
-                              borderRadius: "6px",
-                              borderColor: "#E2E8F0",
-                              color: "#94A3B8",
-                              bgcolor: "#ffffff",
-                            }}
+                        {/* TOR */}
+                        {hasProposalDoc ? (
+                          <DocumentCell
+                            documents={[{ label: "TOR", doc: proposalDoc }]}
+                            title={`TOR: ${ind.name}`}
                           />
-                        </Tooltip>
-                      )}
+                        ) : (
+                          <Tooltip title="Belum ada dokumen TOR">
+                            <Chip
+                              label="TOR: -"
+                              size="small"
+                              variant="outlined"
+                              sx={{
+                                fontSize: "11px",
+                                fontWeight: 600,
+                                height: "24px",
+                                borderRadius: "6px",
+                                borderColor: "#E2E8F0",
+                                color: "#94A3B8",
+                                bgcolor: "#ffffff",
+                              }}
+                            />
+                          </Tooltip>
+                        )}
 
-                      {/* RAB */}
-                      {hasRabDoc ? (
-                        <DocumentCell
-                          documents={[{ label: "RAB", doc: rabDoc }]}
-                          title={`RAB: ${ind.name}`}
-                        />
-                      ) : (
-                        <Tooltip title="Belum ada dokumen RAB">
-                          <Chip
-                            label="RAB: -"
-                            size="small"
-                            variant="outlined"
-                            sx={{
-                              fontSize: "11px",
-                              fontWeight: 600,
-                              height: "24px",
-                              borderRadius: "6px",
-                              borderColor: "#E2E8F0",
-                              color: "#94A3B8",
-                              bgcolor: "#ffffff",
-                            }}
+                        {/* RAB */}
+                        {hasRabDoc ? (
+                          <DocumentCell
+                            documents={[{ label: "RAB", doc: rabDoc }]}
+                            title={`RAB: ${ind.name}`}
                           />
-                        </Tooltip>
-                      )}
+                        ) : (
+                          <Tooltip title="Belum ada dokumen RAB">
+                            <Chip
+                              label="RAB: -"
+                              size="small"
+                              variant="outlined"
+                              sx={{
+                                fontSize: "11px",
+                                fontWeight: 600,
+                                height: "24px",
+                                borderRadius: "6px",
+                                borderColor: "#E2E8F0",
+                                color: "#94A3B8",
+                                bgcolor: "#ffffff",
+                              }}
+                            />
+                          </Tooltip>
+                        )}
+                      </Box>
                     </Box>
                   </Box>
-                </Box>
                 );
               })}
             </Stack>

@@ -10,6 +10,7 @@ export const useUpdateProgram = (id: string) => {
     mutationFn: (payload: TProkerProgramPayload) => updateProgram(id, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [queryKeys.proker.program] });
+      queryClient.invalidateQueries({ queryKey: ["proker-program-indicator-list", id] });
     },
   });
 };

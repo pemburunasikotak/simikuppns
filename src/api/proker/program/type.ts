@@ -18,10 +18,25 @@ export type TProkerProgram = {
   createdAt?: string;
   updatedAt?: string;
   indicators?: TDefaultProgramIndicator[];
+  ikuId?: string;
+  ikuCode?: string;
+  iku?: {
+    id: string;
+    code?: string;
+    name?: string;
+  };
 };
 
 export type TProkerProgramPayload = Omit<TProkerProgram, 'id' | 'createdAt' | 'updatedAt' | 'indicators'> & {
-  indicators?: (Omit<TDefaultProgramIndicator, 'id' | 'order'> & { id?: string; order?: number; propsal?: unknown; rab?: unknown; proposalDocumentId?: string; rabDocumentId?: string; })[];
+  ikuId?: string;
+  indicators?: (Omit<TDefaultProgramIndicator, 'id' | 'order'> & {
+    id?: string;
+    order?: number;
+    propsal?: unknown;
+    rab?: unknown;
+    proposalDocumentId?: string;
+    rabDocumentId?: string;
+  })[];
 };
 
 export type TProkerProgramResponse = {

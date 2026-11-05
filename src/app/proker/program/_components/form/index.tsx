@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { Button, Grid, Stack, FormControl, FormGroup, FormLabel, Box, Typography, Divider, IconButton, InputAdornment } from "@mui/material";
 import { useForm, Controller, useFieldArray, useWatch, Control } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -51,11 +51,38 @@ const IndicatorItem = ({
 }) => {
   const selectedUnitId = useWatch({ control, name: `indicators.${index}.unitId` });
   const { data: usersData } = useGetUnitUsers(selectedUnitId, { limit: 50 });
-  const picOptions =
-    usersData?.data?.items?.map((user: { id: string; name: string }) => ({
-      value: user.id,
-      label: user.name,
-    })) || [];
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const rawPics = (item as any)?.pics || (item as any)?.pic;
+  const preloadedPics = useMemo(() => {
+    const arr = Array.isArray(rawPics) ? rawPics : rawPics ? [rawPics] : [];
+    return arr
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      .map((p: any) => {
+        if (!p) return null;
+        if (typeof p === "string") return { value: p, label: p };
+        const val = p.userId || p.id;
+        const lbl = p.user?.name || p.name || p.userName || p.fullName || val;
+        return val ? { value: String(val), label: String(lbl) } : null;
+      })
+      .filter(Boolean) as { value: string; label: string }[];
+  }, [rawPics]);
+
+  const picOptions = useMemo(() => {
+    const list =
+      usersData?.data?.items?.map((user: { id: string; name: string }) => ({
+        value: user.id,
+        label: user.name,
+      })) || [];
+
+    preloadedPics.forEach((p) => {
+      if (!list.some((u) => u.value === p.value)) {
+        list.push(p);
+      }
+    });
+
+    return list;
+  }, [usersData, preloadedPics]);
 
   const category = useWatch({ control, name: `indicators.${index}.category` });
   const showBudgetAndFiles = category === "RUTIN" || category === "PENGEMBANGAN";
@@ -279,6 +306,7 @@ const ProgramForm = ({ loading, handleSubmit, defaultValues }: Props) => {
   const form = useForm<TProgramFormData>({
     resolver: zodResolver(ProgramSchema),
     mode: "onChange",
+    defaultValues,
   });
 
   const { fields, append, remove } = useFieldArray({
@@ -293,16 +321,35 @@ const ProgramForm = ({ loading, handleSubmit, defaultValues }: Props) => {
   const { data: unitsData } = useGetProkerUnits({ limit: 100 });
   const { data: myUnitsData } = useGetMyUnits({ limit: 100 });
 
-  const allUnitOptions = unitsData?.items.map((u) => ({ value: u.id, label: u.name })) || [];
-  const myUnitOptions = myUnitsData?.map((item) => ({
-    value: item?.unit?.id || item?.id || "",
-    label: item?.unit?.name || item?.name || "",
-  })) || [];
+  const allUnitOptions = useMemo(
+    () => unitsData?.items.map((u) => ({ value: u.id, label: u.name })) || [],
+    [unitsData]
+  );
+  const myUnitOptions = useMemo(
+    () =>
+      myUnitsData?.map((item) => ({
+        value: item?.unit?.id || item?.id || "",
+        label: item?.unit?.name || item?.name || "",
+      })) || [],
+    [myUnitsData]
+  );
 
-  const unitOptions = isAdmin ? allUnitOptions : myUnitOptions;
+  const unitOptions = useMemo(() => {
+    const base = isAdmin ? allUnitOptions : myUnitOptions;
+    const combined = [...base];
+    allUnitOptions.forEach((opt) => {
+      if (opt.value && !combined.some((item) => item.value === opt.value)) {
+        combined.push(opt);
+      }
+    });
+    return combined;
+  }, [isAdmin, allUnitOptions, myUnitOptions]);
 
-  const { data: masterUnitTypesData } = useGetProkerMasterUnits({ limit: 50 });
-  const masterUnitOptions = masterUnitTypesData?.items?.map(unit => ({ value: unit.id, label: unit.name })) || [];
+  const { data: masterUnitTypesData } = useGetProkerMasterUnits({ limit: 100 });
+  const masterUnitOptions = useMemo(
+    () => masterUnitTypesData?.items?.map((unit) => ({ value: unit.id, label: unit.name })) || [],
+    [masterUnitTypesData]
+  );
 
   const allIKUsQuery = useGetListIKU({ limit: 100, page: 1 });
   const extractArray = (res: unknown): Record<string, unknown>[] => {
@@ -321,14 +368,35 @@ const ProgramForm = ({ loading, handleSubmit, defaultValues }: Props) => {
     return [];
   };
   const allIKUs = extractArray(allIKUsQuery.data);
-  const ikuOptions = allIKUs.map((iku) => ({ value: String(iku.id), label: `${iku.code ? String(iku.code) + ' - ' : ''}${String(iku.name)}` }));
+  const ikuOptions = useMemo(
+    () =>
+      allIKUs.map((iku) => ({
+        value: String(iku.id),
+        label: `${iku.code ? String(iku.code) + " - " : ""}${String(iku.name)}`,
+      })),
+    [allIKUsQuery.data]
+  );
+
+  const currentIkuId = useWatch({ control: form.control, name: "ikuId" }) || defaultValues?.ikuId;
+  const computedIkuOptions = useMemo(() => {
+    const list = [...ikuOptions];
+    if (currentIkuId && !list.some((opt) => opt.value === String(currentIkuId))) {
+      list.push({
+        value: String(currentIkuId),
+        label: `IKU (${currentIkuId})`,
+      });
+    }
+    return list;
+  }, [ikuOptions, currentIkuId]);
 
   const onSubmit = (data: TProgramFormData) => {
     handleSubmit(data);
   };
 
   useEffect(() => {
-    form.reset(defaultValues);
+    if (defaultValues) {
+      form.reset(defaultValues);
+    }
   }, [defaultValues, form]);
 
   return (
@@ -485,7 +553,7 @@ const ProgramForm = ({ loading, handleSubmit, defaultValues }: Props) => {
             label="IKU ID"
             control={form.control}
             name="ikuId"
-            options={ikuOptions}
+            options={computedIkuOptions}
             placeholder="Pilih IKU"
           />
         </Grid>

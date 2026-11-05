@@ -17,6 +17,7 @@ export const ProgramSchema = z.object({
   ikuId: z.string().optional(),
   indicators: z.array(
     z.object({
+      id: z.string().optional(),
       unitId: z.string().min(1, "Unit ID harus diisi"),
       name: z.string().min(1, "Nama indikator harus diisi"),
       masterUnitTypeId: z.string().min(1, "Master Unit Type ID harus diisi"),
@@ -27,10 +28,12 @@ export const ProgramSchema = z.object({
       targetQ4: z.coerce.number().optional(),
       budget: z.coerce.number().optional(),
       picIds: z.array(z.string()).optional(),
-      // order: z.coerce.number().optional(),
+      order: z.coerce.number().optional(),
       propsal: z.any().optional(),
       rab: z.any().optional(),
-    })
+      proposalDocumentId: z.string().optional(),
+      rabDocumentId: z.string().optional(),
+    }).passthrough()
   ).optional(),
 });
 

@@ -136,6 +136,7 @@ export const paths = {
     rejected: "/proker/rejected",
     usulanAnggaranUser: "/proker/usulanAnggaranUser",
     guides: "/proker/guides",
+    programArchives: "/proker/program-archives",
   },
   verifikator: "/verifikator",
   guides: "/guides",

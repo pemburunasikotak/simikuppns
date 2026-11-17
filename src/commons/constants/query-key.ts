@@ -114,6 +114,7 @@ export const queryKeys = {
     evidence: "proker/evidence",
     usulanAnggaran: "proker/usulanAnggaran",
     guides: "proker/guides",
+    programArchives: "proker/programArchives",
   },
   unit: {
     list: "unit/list",

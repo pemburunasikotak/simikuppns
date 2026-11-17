@@ -37,6 +37,7 @@ import {
   RateReviewOutlined,
   CancelOutlined,
   MenuBookOutlined,
+  ArchiveOutlined,
 } from "@mui/icons-material";
 
 import { useProkerSession } from "@/app/_components/providers/proker-session";
@@ -151,6 +152,13 @@ const PROKER_SIDEBAR_ITEMS: TProkerSidebarItem[] = [
     label: "Panduan",
     path: paths.proker.guides,
     icon: <MenuBookOutlined />,
+    roles: ["admin_sim_proker", "user_sim_proker"],
+  },
+  {
+    key: "proker-program-archives",
+    label: "Program Archives",
+    path: paths.proker.programArchives,
+    icon: <ArchiveOutlined />,
     roles: ["admin_sim_proker", "user_sim_proker"],
   },
 ];

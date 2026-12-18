@@ -395,6 +395,7 @@ const RealizationDialog: React.FC<RealizationDialogProps> = ({
         multiline={isText}
         rows={isText ? 4 : undefined}
         label={`Nilai`}
+        placeholder={!isText ? "Contoh: 92.75" : undefined}
         value={monthlyValues[monthKey] ?? ""}
         onChange={(e) => handleValueChange(monthKey, e.target.value)}
         sx={{
@@ -675,6 +676,7 @@ const RealizationDialog: React.FC<RealizationDialogProps> = ({
                       <DescriptionOutlined fontSize="small" color="primary" />
                       Input Nilai Realisasi
                     </Typography>
+
                     {unit === "text" && (
                       <TextField
                         fullWidth
@@ -694,6 +696,9 @@ const RealizationDialog: React.FC<RealizationDialogProps> = ({
                     {unit === "number" && (
                       <>
                         {renderInputFields({ type: 'bulan' })}
+                        <Typography variant="caption" color="error" sx={{ display: "block", mt: 0.75 }}>
+                          * Untuk angka desimal gunakan tanda titik (.), misal: 92.75
+                        </Typography>
                         <Box sx={{ mt: 2 }}>
                           <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 800, color: "#1e293b", display: 'flex', alignItems: 'center', gap: 1 }}>
                             <CloudUploadOutlined fontSize="small" color="primary" />
@@ -983,6 +988,11 @@ const RealizationDialog: React.FC<RealizationDialogProps> = ({
                       Input Nilai Realisasi
                     </Typography>
                     {renderInputFields({ type: 'bulan' })}
+                    {unit?.toLowerCase() !== "text" && (
+                      <Typography variant="caption" color="error" sx={{ display: "block", mt: 0.75 }}>
+                        * Untuk angka desimal gunakan tanda titik (.), misal: 92.75
+                      </Typography>
+                    )}
                   </Box>
 
                   <Box>
